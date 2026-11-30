@@ -288,14 +288,17 @@
   bar.innerHTML = `<div class="wrap">
     <div class="mqf-row">
       <button type="button" class="mqf-open" id="mqf-open"><i class="fa-solid fa-magnifying-glass"></i><span><b>アプリを さがす</b><small>なまえ・たんげん・学年・教科から すぐ見つかる</small></span><span class="mqf-kbd">/</span></button>
-      <div class="mqf-grades" role="group" aria-label="学年で さがす"><span><i class="fa-solid fa-graduation-cap"></i> 学年で さがす</span>${GRADES.slice(1).map(([k, l]) => `<button type="button" class="mqf-gb" data-gb="${k}">${l}</button>`).join('')}</div>
+      <div class="mqf-grades" role="group" aria-label="学年で さがす"><span><i class="fa-solid fa-graduation-cap"></i> 学年で さがす</span>${GRADES.slice(1).map(([k, l]) => `<button type="button" class="mqf-gb" data-gb="${k}">${l}</button>`).join('')}<button type="button" class="mqf-gb mqf-gs" data-sp="1" title="支援学級のアプリ"><i class="fa-solid fa-hands-holding-child"></i> 支援</button></div>
     </div>
     <div class="mqf-mine" id="mqf-mine" hidden></div>
   </div>`;
   const anchor = $('#mq-todaybar') || $('main') && $('main').firstElementChild;
   if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor); else document.body.prepend(bar);
   $('#mqf-open', bar).addEventListener('click', () => open({ focus: true }));
-  bar.addEventListener('click', e => { const b = e.target.closest('[data-gb]'); if (b) open({ grade: b.dataset.gb, subj: 'all', q: '' }); });
+  bar.addEventListener('click', e => {
+    if (e.target.closest('[data-sp]')) { open({ grade: 'all', subj: 'support', q: '' }); return; }   // 支援学級：学年に関係なく、支援学級のアプリだけ
+    const b = e.target.closest('[data-gb]'); if (b) open({ grade: b.dataset.gb, subj: 'all', q: '' });
+  });
   function updateBar() {
     const mine = LSX.get('mun_my_grade');
     $$('.mqf-gb', bar).forEach(b => b.classList.toggle('is-mine', b.dataset.gb === mine));
