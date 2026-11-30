@@ -1,15 +1,17 @@
 /* =====================================================================
-   むんクエスト連携キット（mun-link.js）  v1.6  2026.11
+   むんクエスト連携キット（mun-link.js）  v1.7  2026.11
    ---------------------------------------------------------------------
    単元アプリやゲームの </body> の直前に、次の1行を入れるだけで使えます。
      <script src="/mun-link.js"></script>
 
    ■ 自動でできること（1行入れるだけ）
-   ・画面の左下に「もどる」ボタンが出て、トップページのその学年のコーナーへ戻れます。
+   ・「もどる」ボタンは、ふだんは出しません（2026.11.30〜）。
+     Teams などで児童に1つのアプリだけを送ったとき、トップページにもどって、ほかのアプリを開けないようにするためです。
+     もどるボタンを出したいアプリだけ： <script src="/mun-link.js" data-back="bottom-left"></script>
+       （bottom-left ＝左下 / bottom-right / top-left / top-right / off ＝出さない〔ふつう〕）
+       出すと、トップページのその学年のコーナーへ戻れます。
        1nennseisannsuu → 1年算数 / 3nennseisannsuu → 3年算数 / 4nennseisannsuu → 4年算数 / 5nenseisannsuu → 5年算数
        6nennseisannsuu → 6年算数（ほかのフォルダはトップページへ）
-     ボタンの場所を変えたいとき： <script src="/mun-link.js" data-back="top-left"></script>
-       （bottom-left ＝左下〔ふつう〕 / bottom-right / top-left / top-right / off ＝出さない）
    ・保護者が設定した「休けいのお知らせ」が、アプリの中でも出ます。
    ・画面の左下に「🔊よみあげ」ボタンが出ます。オンにすると、さわった文字を読み上げます（文字を選んでいるときは、選んだ文字）。
      出したくないとき： <script src="/mun-link.js" data-tts="off"></script>
@@ -134,6 +136,7 @@
     var a = document.createElement('a'); a.className = 'mq-back';
     a.href = location.origin + '/index.html' + (opts.cat ? '?cat=' + encodeURIComponent(opts.cat) : '');
     a.textContent = opts.label || '◀ トップへ';
+    if (!(opts && opts.force)) return a;                 // 2026.11.30：画面には足さない（opts.force:true のときだけ出す）
     var put = function () { document.body.appendChild(a); };
     if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
     return a;
@@ -168,7 +171,7 @@
               '6nennseisannsuu': 'math6', 'kokugo': 'kokugo', 'syakai': 'social', 'tanosikugakusyuusiyou': 'game', 'kurasuyou': 'class',
               '1nennseiyougakusyuugame': 'grade1', 'sienngaxtukyuu': 'support', 'kakari': 'duty' };
   function autoBack() {
-    var pos = (ME && ME.getAttribute('data-back')) || 'bottom-left';
+    var pos = (ME && ME.getAttribute('data-back')) || 'off';   // 2026.11.30：ふだんは「出さない」。子どもがトップページにもどって、ほかのアプリを開かないようにするため
     if (pos === 'off' || window.top !== window.self) return;
     var seg = location.pathname.split('/').filter(Boolean);
     if (seg.length < 2) return;                       // トップページ（/index.html）では出さない
@@ -199,7 +202,7 @@
     if (location.pathname.split('/').filter(Boolean).length < 2) return;
     ensureStyle();
     var b = document.createElement('button'); b.type = 'button'; b.className = 'mq-tts';
-    var pos = (ME && ME.getAttribute('data-back')) || 'bottom-left';
+    var pos = (ME && ME.getAttribute('data-back')) || 'off';
     if (pos === 'top-left') { b.style.top = '12px'; b.style.left = '120px'; } else if (pos === 'top-right') { b.style.top = '12px'; b.style.right = '120px'; }
     else if (pos === 'bottom-right') { b.style.bottom = 'calc(12px + env(safe-area-inset-bottom))'; b.style.right = '120px'; }
     else { b.style.bottom = 'calc(12px + env(safe-area-inset-bottom))'; b.style.left = pos === 'off' ? '12px' : '120px'; }
@@ -273,5 +276,5 @@
   function boot() { fixAboutSoon(); rememberApp(); startSession(); autoBack(); ttsButton(); if (location.pathname.split('/').filter(Boolean).length >= 2) setInterval(studyTick, 15000); }
   if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
 
-  window.MunQuest = { complete: complete, setTotal: setTotal, getProgress: getProgress, visit: visit, backButton: backButton, toast: toast, version: '1.6', learnCoins: function () { return learnLog().c; } };
+  window.MunQuest = { complete: complete, setTotal: setTotal, getProgress: getProgress, visit: visit, backButton: backButton, toast: toast, version: '1.7', learnCoins: function () { return learnLog().c; } };
 })();
