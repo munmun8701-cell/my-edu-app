@@ -25,8 +25,8 @@
     ['math', 'さんすう', 'fa-calculator', '#00e5ff'], ['kokugo', 'こくご', 'fa-pen-nib', '#60a5fa'], ['shakai', 'しゃかい・歴史', 'fa-earth-asia', '#34d399'], ['eigo', 'えいご', 'fa-language', '#818cf8'],
     ['game', 'ゲーム', 'fa-gamepad', '#fb923c'], ['class', 'クラス・係', 'fa-users', '#f472b6'], ['support', '支援学級', 'fa-hands-holding-child', '#2dd4bf'], ['teacher', '先生用', 'fa-chalkboard-user', '#fb7185']
   ];
-  const SUBJ_OF_CAT = { math1: 'math', math3: 'math', math4: 'math', math5: 'math', math6: 'math', kokugo: 'kokugo', social: 'shakai', history: 'shakai', eigo: 'eigo', game: 'game', class: 'class', duty: 'class', support: 'support', teacher: 'teacher', grade1: 'game' };
-  const GRADE_OF_CAT = { math1: ['1'], math3: ['3'], math4: ['4'], math5: ['5'], math6: ['6'], history: ['6'], grade1: ['1'], eigo: ['chu'] };
+  const SUBJ_OF_CAT = { math1: 'math', math3: 'math', math4: 'math', math5: 'math', math6: 'math', kokugo: 'kokugo', social: 'shakai', history: 'shakai', eigo: 'eigo', eigo2: 'eigo', eigo3: 'eigo', eigojk: 'eigo', game: 'game', class: 'class', duty: 'class', support: 'support', teacher: 'teacher', grade1: 'game' };
+  const GRADE_OF_CAT = { math1: ['1'], math3: ['3'], math4: ['4'], math5: ['5'], math6: ['6'], history: ['6'], grade1: ['1'], eigo: ['chu'], eigo2: ['chu'], eigo3: ['chu'], eigojk: ['chu'] };
   function gradesOf(cat, unit, title) {
     const out = new Set(GRADE_OF_CAT[cat] || []);
     const u = String(unit || '');

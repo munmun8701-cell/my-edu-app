@@ -1,97 +1,811 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重さ 第1時／9 重さについて考えてみよう</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Nunito:wght@600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b14;--panel:#0e1526;--panel2:#131d33;--line:rgba(148,163,184,.16);
+  --tx:#e2e8f0;--mu:#94a3b8;--cy:#22d3ee;--pu:#a855f7;--pk:#ec4899;--yl:#facc15;--gr:#4ade80;--or:#fb923c;--rd:#f87171;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:"Zen Kaku Gothic New","Zen Maru Gothic",system-ui,sans-serif;color:var(--tx);
+  background:radial-gradient(1200px 600px at 8% -10%,rgba(34,211,238,.12),transparent 60%),
+             radial-gradient(900px 520px at 105% 8%,rgba(168,85,247,.14),transparent 60%),var(--bg);
+  display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px);
+  background-size:44px 44px}
+body.mn{font-family:"Nunito","Zen Kaku Gothic New",system-ui,sans-serif}
+.hide{display:none!important}
 
-  <head>
-    <meta charset="UTF-8">
-    <title>3年　１３　重さをはかって表そう　1時間目</title>
-    <link rel="stylesheet" href="./style.css">
+/* ヘッダー */
+header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 16px;background:rgba(7,11,20,.88);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);flex:none;flex-wrap:nowrap}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:6px;white-space:nowrap}
+.brand b{font-size:clamp(14px,1.4vw,19px);font-weight:900;background:linear-gradient(90deg,var(--cy),var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--mu);letter-spacing:.08em}
+.unit{display:flex;align-items:center;gap:8px;font-weight:900;font-size:clamp(14px,1.4vw,20px);white-space:nowrap}
+.unit .num{display:inline-grid;place-items:center;width:1.8em;height:1.8em;border-radius:10px;background:linear-gradient(135deg,var(--cy),var(--pu));color:#06101c;font-weight:900}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-weight:900;font-size:clamp(12px,1.15vw,16px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip.exp{border-color:rgba(250,204,21,.5);color:var(--yl)}
+.chip.lv{border-color:rgba(34,211,238,.5);color:var(--cy)}
+#tpill{display:none;background:#fff;color:#06101c;border-color:transparent}
+#tpill.run{display:inline-flex}
+#tpill.end{display:inline-flex;background:var(--rd);color:#fff;animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.4}}
+.hbtn{border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:10px;padding:5px 11px;font:inherit;font-weight:700;cursor:pointer;font-size:clamp(12px,1.15vw,16px);white-space:nowrap}
+.hbtn:hover{border-color:var(--cy)}
 
-  </head>
-    
-  <body>
-  <div class="app-container">
-  <header>
-    <h1>14. 重さをはかって表そう</h1>
-    <p class="subtitle">〜 重さのひみつを さがしにいこう！ 〜</p>
-  </header>
+/* 画面切りかえ */
+.steps{position:relative;z-index:4;display:flex;gap:6px;padding:8px 12px;background:rgba(14,21,38,.75);border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
+.steps button{flex:1;min-width:max-content;border:1px solid var(--line);background:var(--panel);color:var(--mu);border-radius:999px;padding:6px 14px;font:inherit;font-weight:900;font-size:clamp(12px,1.1vw,16px);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.steps button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,var(--cy));flex:none}
+.steps button.done{color:var(--tx)}
+.steps button.on{background:linear-gradient(90deg,var(--cy),var(--pu));color:#06101c;border-color:transparent}
+.steps button.on::before{background:#06101c}
+main{position:relative;z-index:1;flex:1;min-height:0;overflow:hidden}
+.scene{position:absolute;inset:0;padding:12px 18px 10px;display:none;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+.scene.on{display:flex;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+footer{position:relative;z-index:4;flex:none;display:flex;align-items:center;justify-content:center;gap:16px;padding:7px;background:rgba(7,11,20,.9);border-top:1px solid var(--line)}
+footer button{border:1px solid var(--line);border-radius:12px;padding:8px 24px;font:inherit;font-weight:900;font-size:clamp(14px,1.4vw,20px);background:var(--panel2);color:var(--tx);cursor:pointer}
+footer button:hover:not(:disabled){border-color:var(--cy)}
+footer button:disabled{opacity:.35}
+#pg{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:clamp(13px,1.2vw,18px);min-width:4em;text-align:center;color:var(--mu)}
 
-  <section class="mission-card">
-    <h2>① どちらが重いかな？（大きさと重さ）</h2>
-    <div class="flex-container">
-      <div class="item-box" onclick="checkWeight('dodge')">
-        <div class="emoji-large">🔵</div>
-        <p>ドッジボール<br>(大きい)</p>
-      </div>
-      <div class="item-box" onclick="checkWeight('soft')">
-        <div class="emoji-large">⚪</div>
-        <p>ソフトボール<br>(小さい)</p>
-      </div>
+/* 共通パーツ */
+.qbar{flex:none;display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,rgba(34,211,238,.10),rgba(168,85,247,.10));border:1px solid rgba(34,211,238,.35);border-radius:16px;padding:10px 16px}
+.qbar .mark{flex:none;display:grid;place-items:center;min-width:2em;height:2em;padding:0 .4em;border-radius:10px;background:linear-gradient(135deg,var(--cy),var(--pu));color:#06101c;font-weight:900;font-size:.8em}
+.qbar .grow{flex:1;min-width:0}
+.qtext{font-weight:900;font-size:clamp(18px,2.2vw,30px);line-height:1.4}
+.sub{font-size:clamp(12px,1.25vw,17px);font-weight:700;color:var(--mu);margin-top:2px}
+.kicker{font-family:"JetBrains Mono",monospace;font-size:clamp(11px,1vw,13px);color:var(--ac,var(--cy));letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+h4.ttl{margin:0 0 6px;font-size:clamp(15px,1.45vw,20px);font-weight:900}
+.card{position:relative;overflow:hidden;min-height:0;background:linear-gradient(180deg,rgba(19,29,51,.92),rgba(14,21,38,.92));border:1px solid var(--line);border-radius:18px;padding:14px 16px 14px 20px;display:flex;flex-direction:column;gap:8px}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac,var(--cy))}
+.grid3,.grid2{flex:1;min-height:0;display:grid;gap:12px}
+.grid3{grid-template-columns:1.15fr 1fr 1fr}
+.grid2{grid-template-columns:1.2fr 1fr}
+.grid2>*,.grid3>*{min-width:0;min-height:0}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.stage{position:relative;background:#0a1120;border:1px solid var(--line);border-radius:18px;min-height:0;overflow:hidden}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btns.col{flex-direction:column;align-items:stretch}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:12px;padding:8px 14px;font:inherit;font-weight:900;font-size:clamp(13px,1.3vw,18px);cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .1s;text-align:left}
+.btn:hover{border-color:var(--ac,var(--cy));box-shadow:0 0 0 3px rgba(34,211,238,.10)}
+.btn:active{transform:translateY(1px)}
+.btn.sel{border-color:var(--ac,var(--cy));background:rgba(34,211,238,.14);box-shadow:inset 0 0 0 1px var(--ac,var(--cy))}
+.btn.pri{background:linear-gradient(90deg,var(--cy),var(--pu));color:#06101c;border-color:transparent;text-align:center}
+.btn.pri:hover{box-shadow:0 0 18px rgba(168,85,247,.45)}
+.btn:disabled{opacity:.35;cursor:default;box-shadow:none}
+.btn.sm{font-size:clamp(12px,1.1vw,15px);padding:6px 10px}
+.btn.ctr{text-align:center}
+.verdict{border-radius:12px;padding:9px 12px;text-align:center;font-weight:900;font-size:clamp(14px,1.45vw,19px);border:1px solid var(--line);line-height:1.6;white-space:pre-line}
+.verdict.ok{background:rgba(74,222,128,.12);color:var(--gr);border-color:rgba(74,222,128,.4)}
+.verdict.ng{background:rgba(251,146,60,.12);color:var(--or);border-color:rgba(251,146,60,.4)}
+.verdict.hint{background:rgba(148,163,184,.08);color:var(--mu)}
+.small{font-size:clamp(12px,1.2vw,16px);font-weight:700;line-height:1.65;color:#cbd5e1}
+.small ol{margin:0;padding-left:1.2em}
+.lbl{font-weight:900;paint-order:stroke;stroke:#0a1120;stroke-width:6px;stroke-linejoin:round}
+
+/* ことばのヒント（話すときの目安。記録はしない） */
+.hints{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(14,21,38,.7);border:1px dashed rgba(236,72,153,.4);border-radius:14px;padding:8px 12px}
+.hints .kicker{--ac:var(--pk);margin:0 6px 0 0}
+.frame{border:1px solid rgba(236,72,153,.45);background:rgba(236,72,153,.08);color:#fbcfe8;border-radius:999px;padding:4px 12px;font:inherit;font-weight:700;font-size:clamp(12px,1.15vw,16px)}
+
+/* 学び方えらび */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mode{border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:16px;padding:12px 14px;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.mode b{font-size:clamp(16px,1.7vw,24px);font-weight:900}
+.mode span{font-size:clamp(12px,1.2vw,16px);color:var(--mu);font-weight:700;line-height:1.5}
+.mode.sel{border-color:var(--cy);box-shadow:0 0 0 2px var(--cy) inset;background:rgba(34,211,238,.10)}
+.mode:hover{border-color:var(--cy)}
+
+/* 4 まとめの流れ */
+.pool{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:120px}
+.pick{border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:12px;padding:9px 12px;font:inherit;font-weight:700;font-size:clamp(13px,1.3vw,18px);cursor:pointer;text-align:left;line-height:1.4}
+.pick:hover{border-color:var(--cy)}
+.slots{display:flex;flex-direction:column;gap:8px}
+.slot{display:flex;align-items:center;gap:10px;border:2px dashed rgba(148,163,184,.35);background:#0a1120;color:var(--tx);border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;font-size:clamp(13px,1.3vw,18px);cursor:pointer;text-align:left;min-height:52px}
+.slot.filled{border-style:solid;border-color:var(--gr);background:rgba(74,222,128,.08)}
+.slot .no{flex:none;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--panel2);color:var(--cy);font-family:"JetBrains Mono",monospace;font-weight:700}
+.concl{font-weight:900;font-size:clamp(15px,1.5vw,21px);line-height:1.7;color:#fde68a}
+
+/* 5 まとめ・ふり返り */
+.mt{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:stretch}
+.mt>*{min-width:0;min-height:0}
+.mlist{display:flex;flex-direction:column;gap:12px}
+.mbox{background:rgba(19,29,51,.9);border:1px solid var(--line);border-left:6px solid var(--c,var(--cy));border-radius:16px;padding:14px 18px;font-weight:900;font-size:clamp(16px,1.9vw,28px);line-height:1.55;opacity:.12;transform:translateX(10px);transition:opacity .4s,transform .4s}
+.mbox.show{opacity:1;transform:none}
+.mbox em{font-style:normal;color:#06101c;background:var(--c,var(--cy));border-radius:6px;padding:0 6px}
+.rrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
+.rrow:last-child{border-bottom:0}
+.rrow .lab{font-weight:900;font-size:clamp(13px,1.25vw,17px)}
+.stars{display:flex;gap:6px}
+.stars button{border:1px solid var(--line);background:var(--panel2);color:var(--mu);border-radius:10px;padding:5px 9px;font:inherit;font-weight:900;cursor:pointer;font-size:clamp(12px,1.1vw,15px)}
+.stars button.sel{color:var(--yl);border-color:rgba(250,204,21,.6);background:rgba(250,204,21,.1)}
+.hint2{font-family:"JetBrains Mono",monospace;color:var(--mu);font-size:clamp(12px,1.1vw,15px)}
+
+/* 得点の表示 */
+#toast{position:fixed;top:74px;left:50%;transform:translate(-50%,-10px);background:linear-gradient(90deg,var(--yl),var(--or));color:#1a1200;font-weight:900;padding:8px 20px;border-radius:999px;opacity:0;transition:opacity .3s,transform .3s;z-index:60;pointer-events:none;box-shadow:0 6px 24px rgba(250,204,21,.3)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* タイマー */
+#tpanel{position:fixed;top:64px;right:14px;z-index:20;background:var(--panel);border:1px solid rgba(34,211,238,.45);border-radius:18px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none;width:min(330px,90vw)}
+#tpanel.open{display:block}
+#tbig{font-family:"JetBrains Mono",monospace;font-size:52px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:var(--cy);margin-bottom:6px}
+#tpanel .btns{justify-content:center}
+#tpanel .btn{padding:7px 12px}
+
+/* 最初の画面 */
+#start{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 50% 0%,rgba(168,85,247,.25),transparent 70%),radial-gradient(700px 400px at 0% 100%,rgba(34,211,238,.18),transparent 70%),#070b14}
+#start.hide{display:none}
+.sc{position:relative;background:rgba(14,21,38,.92);border:1px solid rgba(34,211,238,.4);border-radius:26px;box-shadow:0 0 60px rgba(168,85,247,.25);padding:clamp(20px,3.6vw,46px);text-align:center;max-width:980px;width:100%}
+.sc-unit{display:inline-flex;align-items:center;gap:12px;font-weight:900;color:var(--cy);font-size:clamp(16px,2vw,26px)}
+.sc-unit .num{display:inline-grid;place-items:center;width:2em;height:2em;border-radius:12px;background:linear-gradient(135deg,var(--cy),var(--pu));color:#06101c}
+.sc-title{font-weight:900;font-size:clamp(26px,3.6vw,52px);margin:14px 0 6px;background:linear-gradient(90deg,#fff,#c4b5fd,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sc-title-mn{font-family:"Nunito",sans-serif;font-weight:800;font-size:clamp(16px,2vw,28px);color:var(--mu)}
+.sc-label{margin:26px 0 12px;font-weight:900;color:var(--mu);font-size:clamp(14px,1.5vw,20px)}
+.sc-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.sc-btns button{display:flex;align-items:center;gap:14px;border:1px solid var(--c);background:rgba(7,11,20,.7);color:var(--c);border-radius:18px;padding:16px 30px;font:inherit;font-weight:900;font-size:clamp(20px,2.6vw,36px);cursor:pointer;box-shadow:0 0 22px color-mix(in srgb,var(--c) 30%,transparent)}
+.sc-btns button:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.sc-btns .badge{display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:10px;background:var(--c);color:#06101c;font-size:.8em}
+.sc-btns button[data-lang=mn]{font-family:"Nunito",sans-serif}
+
+/* 表紙 */
+#s0{justify-content:flex-start;align-items:center;text-align:center;gap:14px}
+.big12{display:flex;align-items:center;gap:22px}
+.big12 .n{display:grid;place-items:center;width:clamp(76px,8vw,128px);height:clamp(76px,8vw,128px);border-radius:26px;background:linear-gradient(135deg,var(--cy),var(--pu));color:#06101c;font-size:clamp(40px,4.6vw,72px);font-weight:900}
+.big12 .t{text-align:left}
+.big12 .t small{display:inline-block;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.4);color:var(--cy);border-radius:999px;padding:2px 14px;font-size:clamp(13px,1.4vw,18px);font-weight:700}
+.big12 .t div{font-size:clamp(30px,4.4vw,66px);font-weight:900;line-height:1.2}
+body.mn .big12 .t div{font-size:clamp(24px,3.2vw,50px)}
+.meate{background:rgba(14,21,38,.9);border:1px dashed rgba(251,146,60,.6);border-radius:20px;padding:14px 26px;font-size:clamp(18px,2.1vw,32px);font-weight:900;max-width:1000px}
+.meate span{color:var(--or)}
+.agenda{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.agenda span{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:900;font-size:clamp(13px,1.3vw,17px);color:var(--mu)}
+.agenda span b{color:var(--cy);font-family:"JetBrains Mono",monospace;margin-right:6px}
+.wide{max-width:1000px;width:100%;text-align:left}
+
+body.mn .qtext{font-size:clamp(16px,2vw,27px)}
+body.mn .unit{font-size:clamp(13px,1.3vw,18px)}
+body.mn .steps button{font-size:clamp(11px,1vw,14px)}
+body.mn .mbox{font-size:clamp(15px,1.75vw,25px)}
+body.mn .btn{font-size:clamp(12px,1.2vw,16px)}
+body.mn .mode b{font-size:clamp(14px,1.5vw,21px)}
+</style>
+</head>
+<body>
+
+<!-- 最初の画面 -->
+<div id="start">
+  <div class="sc">
+    <div class="sc-unit"><span class="num">14</span><span>重さ</span><span style="opacity:.5">／</span><span style="font-family:Nunito,sans-serif">Жин ба хэмжүүр</span></div>
+    <div class="sc-title">第1時／9　重さについて考えてみよう</div>
+    <div class="sc-title-mn">1-р цаг／9　Жингийн талаар бодъё</div>
+    <div class="sc-label">ことばを えらんでね ／ <span style="font-family:Nunito,sans-serif">Хэлээ сонгоорой</span></div>
+    <div class="sc-btns">
+      <button data-lang="ja" style="--c:#22d3ee"><span class="badge">あ</span>日本語</button>
+      <button data-lang="mn" style="--c:#a855f7"><span class="badge">А</span>Монгол хэл</button>
     </div>
-    <button class="hint-btn" onclick="toggleHint('hint1')">💡 ヒント</button>
-    <div id="hint1" class="hint-box">
-      見た目が大きいほうが、いつでも重いのかな？実際に持ってみたときのことを思い出してみよう！
-    </div>
-    <div id="result1" class="result-message">ボールをタップして持ってみよう！</div>
-  </section>
+  </div>
+</div>
 
-  <section class="mission-card">
-    <h2>② 重さはかわるかな？（形と重さ）</h2>
-    <p>作る前のねん土と、全部使って作ったぞう。てんびんに乗せるとどうなる？</p>
-    <div class="flex-container">
-      <div class="item-box">
-        <div class="emoji-large">🧱</div>
-        <p>作る前のねん土</p>
-      </div>
-      <div class="item-box">
-        <div class="emoji-large">🐘</div>
-        <p>全部使って作ったぞう</p>
-      </div>
-    </div>
-    <button class="action-btn" onclick="runClayExperiment()">⚖️ てんびんで実験する</button>
-    <button class="hint-btn" onclick="toggleHint('hint2')">💡 ヒント</button>
-    <div id="hint2" class="hint-box">
-      形はかわったけれど、使っているねん土の「量」はかわったかな？
-    </div>
-    <div id="result2" class="result-message"></div>
-  </section>
+<header>
+  <div class="brand">
+    <b data-mn="Мун багшийн сургалтын квест">むん先生の学習クエスト</b>
+    <small>MUN-SENSEI OS // 算数 重さ</small>
+  </div>
+  <div class="unit"><span class="num">14</span><span data-mn="Жин ба хэмжүүр">重さ</span><span style="opacity:.5">／</span><span data-mn="1-р цаг／9">第1時／9</span></div>
+  <span class="spacer"></span>
+  <span class="chip" id="date"></span>
+  <span class="chip exp" id="expChip">EXP 0</span>
+  <span class="chip lv" id="lvChip">Lv.1</span>
+  <span class="chip" id="tpill">05:00</span>
+  <button class="hbtn" id="tbtn" data-mn="⏱ Цаг">⏱ タイマー</button>
+  <button class="hbtn" id="langbtn">🌐 Монгол</button>
+  <button class="hbtn" id="fs" data-mn="⛶ Бүтэн дэлгэц">⛶ 全画面</button>
+</header>
+<div id="tpanel">
+  <div id="tbig">05:00</div>
+  <div class="btns">
+    <button class="btn" data-min="1">1分</button><button class="btn" data-min="3">3分</button><button class="btn" data-min="5">5分</button><button class="btn" data-min="10">10分</button>
+  </div>
+  <div class="btns" style="margin-top:8px">
+    <button class="btn" id="tminus">−1分</button><button class="btn" id="tplus">＋1分</button>
+    <button class="btn pri" id="tgo" style="padding:7px 16px">スタート</button><button class="btn" id="treset">リセット</button>
+  </div>
+</div>
+<div id="toast"></div>
 
-  <section class="mission-card">
-    <h2>③ てんびんで いろいろな重さをくらべよう！</h2>
-    <p>下のアイテムをタップして、てんびんに乗せてみよう。</p>
-    
-    <div class="items-tray" id="items-tray">
-      <div class="drag-item" onclick="selectItem(this, 'battery', 100)">🔋 電池</div>
-      <div class="drag-item" onclick="selectItem(this, 'compass', 40)">🧭 コンパス</div>
-      <div class="drag-item" onclick="selectItem(this, 'scissors', 80)">✂️ はさみ</div>
-      <div class="drag-item" onclick="selectItem(this, 'glue', 60)">のり</div>
-      <div class="drag-item" onclick="selectItem(this, 'sponge', 10)">🧽 スポンジ</div>
-    </div>
+<nav class="steps" id="steps"></nav>
 
-    <div class="scale-area">
-      <div class="scale-beam-container">
-        <div class="scale-beam" id="scale-beam">
-          <div class="scale-string left"><div class="cup" id="left-cup" onclick="emptyCup('left')">左</div></div>
-          <div class="scale-string right"><div class="cup" id="right-cup" onclick="emptyCup('right')">右</div></div>
+<main>
+
+<!-- 0 はじめ -->
+<section class="scene" id="s0" data-step="はじめ" data-step-mn="Эхлэл" style="--dot:#22d3ee">
+  <div class="big12">
+    <div class="n">14</div>
+    <div class="t"><small data-mn="Жин ба хэмжүүр">重さ</small><div data-mn="Жингийн талаар бодъё">重さについて考えてみよう</div></div>
+  </div>
+  <div class="meate" data-mn="Зорилго: эргэн тойрны эд зүйлсийн жинг <span>харьцуулах арга</span>-ыг бодъё">めあて　身の回りのものの重さを<span>くらべる方法</span>を考えよう</div>
+  <div class="agenda">
+    <span><b>1</b><i data-mn="Таамаглал">よそう</i></span>
+    <span><b>2</b><i data-mn="Хэлбэрийн туршилт">形の実験</i></span>
+    <span><b>3</b><i data-mn="Тэнцвэр">てんびん</i></span>
+    <span><b>4</b><i data-mn="Дүгнэлт">まとめの流れ</i></span>
+    <span><b>5</b><i data-mn="Ойлголт">ふり返り</i></span>
+  </div>
+  <div class="card wide" style="--ac:var(--pk)">
+    <div class="kicker" id="kMode"></div>
+    <div class="modes" id="modes"></div>
+    <div class="small" style="margin-top:4px" data-mn="Бэлтгэл: бөмбөг, пластилин, тэнцвэр (батарей, луужин, хайч, цавуу)">じゅんび：ボール・ねんど・てんびん（電池・コンパス・はさみ・のり）</div>
+  </div>
+</section>
+
+<!-- 1 よそう -->
+<section class="scene" id="s1" data-step="よそう" data-step-mn="Таамаглал" style="--dot:#22d3ee">
+  <div class="qbar">
+    <span class="mark">?</span>
+    <div class="grow">
+      <div class="qtext" id="q1"></div>
+      <div class="sub" id="sub1"></div>
+    </div>
+    <div class="btns"><button class="btn sm" data-quick="3" id="quick1"></button></div>
+  </div>
+  <div class="grid2">
+    <div class="stage">
+      <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet">
+        <rect width="600" height="300" fill="#0a1120"/>
+        <circle cx="150" cy="128" r="108" fill="#facc15" stroke="#b58b00" stroke-width="6"/>
+        <path d="M46 98Q150 148 254 98M46 158Q150 208 254 158" fill="none" stroke="#b58b00" stroke-width="5"/>
+        <text id="lbS" x="150" y="284" text-anchor="middle" font-size="28" font-weight="900" fill="#fde68a" class="lbl"></text>
+        <circle cx="440" cy="170" r="70" fill="#f87171" stroke="#7f1d1d" stroke-width="6"/>
+        <path d="M372 170H508" stroke="#7f1d1d" stroke-width="5"/>
+        <text id="lbD" x="440" y="284" text-anchor="middle" font-size="28" font-weight="900" fill="#fecaca" class="lbl"></text>
+      </svg>
+    </div>
+    <div class="col">
+      <div class="card" style="--ac:var(--cy)">
+        <div class="kicker" id="k1a"></div>
+        <h4 class="ttl" id="h1a"></h4>
+        <div class="btns col">
+          <button class="btn" data-p1="s"></button>
+          <button class="btn" data-p1="d"></button>
+          <button class="btn" data-p1="e"></button>
+        </div>
+        <div class="kicker" id="k1b" style="margin-top:6px"></div>
+        <div class="btns col">
+          <button class="btn sm" data-r1="big"></button>
+          <button class="btn sm" data-r1="small"></button>
+          <button class="btn sm" data-r1="hand"></button>
         </div>
       </div>
-      <div class="scale-pivot"></div>
-      <div class="scale-base"></div>
-    </div>
-    <p class="instruction">※カップをタップするとアイテムを元に戻せるよ。</p>
-
-    <div class="reflection-area">
-      <h3>【問題】電池とコンパスの重さをくらべたら、どちらが重いですか。理由もせつ明しましょう。</h3>
-      <textarea placeholder="ここに自分の考えを書いてね。（全角入力OK！）"></textarea>
-      
-      <h3>【まとめ】</h3>
-      <div class="summary-box">
-        <input type="text" class="fill-in-blank" placeholder="かたむき"> に注目すると、<strong>下がっているほう</strong> が重いことがわかるね。
+      <div class="card" style="--ac:var(--gr)">
+        <button class="btn pri" id="reveal1" disabled></button>
+        <div class="verdict hint" id="v1"></div>
       </div>
     </div>
-  </section>
-</div>
-    <script  src="./script.js"></script>
+  </div>
+  <div class="hints" id="hints1"></div>
+</section>
 
-  </body>
-  
+<!-- 2 形の実験 -->
+<section class="scene" id="s2" data-step="形の実験" data-step-mn="Хэлбэрийн туршилт" style="--dot:#fb923c">
+  <div class="qbar" style="background:linear-gradient(90deg,rgba(251,146,60,.12),rgba(236,72,153,.08));border-color:rgba(251,146,60,.4)">
+    <span class="mark" style="background:linear-gradient(135deg,var(--or),var(--pk))">?</span>
+    <div class="grow">
+      <div class="qtext" id="q2"></div>
+      <div class="sub" id="sub2"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="stage">
+      <svg viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet">
+        <rect width="300" height="220" fill="#0a1120"/>
+        <path id="clay" d="" fill="#fb923c" stroke="#fde68a" stroke-width="3" opacity=".95"/>
+        <text id="lbClay" x="150" y="206" text-anchor="middle" font-size="16" font-weight="900" fill="#fde68a" class="lbl"></text>
+      </svg>
+    </div>
+    <div class="col">
+      <div class="card" style="--ac:var(--gr)">
+        <div class="kicker" id="k2a"></div>
+        <h4 class="ttl" id="h2a"></h4>
+        <div class="btns">
+          <button class="btn ctr" data-f1="ch" style="flex:1"></button>
+          <button class="btn ctr" data-f1="n" style="flex:1"></button>
+        </div>
+      </div>
+      <div class="card" style="--ac:var(--or)">
+        <div class="kicker" id="k2b"></div>
+        <h4 class="ttl" id="h2b"></h4>
+        <div class="btns">
+          <button class="btn sm" data-shape="ball"></button>
+          <button class="btn sm" data-shape="long"></button>
+          <button class="btn sm" data-shape="flat"></button>
+        </div>
+        <div class="verdict hint" id="v2"></div>
+      </div>
+    </div>
+  </div>
+  <div class="hints" id="hints2"></div>
+</section>
+
+<!-- 3 てんびん -->
+<section class="scene" id="s3" data-step="てんびん" data-step-mn="Тэнцвэр" style="--dot:#4ade80">
+  <div class="qbar" style="border-color:rgba(74,222,128,.4)">
+    <span class="mark" style="background:linear-gradient(135deg,var(--gr),var(--cy))">?</span>
+    <div class="grow">
+      <div class="qtext" id="q3"></div>
+      <div class="sub" id="sub3"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="stage">
+      <svg id="bal" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
+        <rect width="1000" height="600" fill="#0a1120"/>
+        <path d="M500 180L440 545H560Z" fill="#1e293b" stroke="#475569" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="390" y="545" width="220" height="26" rx="10" fill="#334155"/>
+        <line id="beamLine" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round"/>
+        <line id="hL" stroke="#64748b" stroke-width="4"/>
+        <line id="hR" stroke="#64748b" stroke-width="4"/>
+        <rect id="panL" x="55" y="310" width="230" height="22" rx="10" fill="#22d3ee" style="cursor:pointer"/>
+        <rect id="panR" x="715" y="330" width="230" height="22" rx="10" fill="#ec4899" style="cursor:pointer"/>
+        <text id="lblL" text-anchor="middle" font-size="28" font-weight="900" fill="#e2e8f0" class="lbl" style="cursor:pointer"></text>
+        <text id="lblR" text-anchor="middle" font-size="28" font-weight="900" fill="#e2e8f0" class="lbl" style="cursor:pointer"></text>
+        <circle cx="500" cy="180" r="18" fill="#a855f7" stroke="#e9d5ff" stroke-width="4"/>
+      </svg>
+    </div>
+    <div class="col">
+      <div class="card" style="--ac:var(--gr)">
+        <div class="kicker" id="kM"></div>
+        <div class="small" id="mText" style="font-size:clamp(14px,1.4vw,19px);color:var(--tx)"></div>
+        <div class="btns col">
+          <button class="btn" data-mp="L"></button>
+          <button class="btn" data-mp="R"></button>
+          <button class="btn" data-mp="E"></button>
+        </div>
+        <div class="btns">
+          <button class="btn pri" id="mPlace" style="flex:1"></button>
+          <button class="btn" id="mNext" style="flex:1"></button>
+        </div>
+        <div class="verdict hint" id="mVerdict"></div>
+      </div>
+      <div class="card" style="--ac:var(--cy)">
+        <div class="kicker" id="kF"></div>
+        <div class="btns">
+          <button class="btn sm" data-side="L"></button>
+          <button class="btn sm" data-side="R"></button>
+        </div>
+        <div class="btns">
+          <button class="btn sm" data-item="batt"></button>
+          <button class="btn sm" data-item="comp"></button>
+          <button class="btn sm" data-item="sis"></button>
+          <button class="btn sm" data-item="nori"></button>
+        </div>
+        <div class="btns"><button class="btn sm" id="clearBal"></button></div>
+        <div class="verdict hint" id="vd"></div>
+      </div>
+    </div>
+  </div>
+  <div class="hints" id="hints3"></div>
+</section>
+
+<!-- 4 まとめの流れ -->
+<section class="scene" id="s4" data-step="まとめの流れ" data-step-mn="Дүгнэлтийн урсгал" style="--dot:#a855f7">
+  <div class="qbar" style="border-color:rgba(168,85,247,.45)">
+    <span class="mark" style="background:linear-gradient(135deg,var(--pu),var(--pk))">?</span>
+    <div class="grow">
+      <div class="qtext" id="q4"></div>
+      <div class="sub" id="sub4"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card" style="--ac:var(--pu)">
+      <div class="kicker" id="kP"></div>
+      <div class="pool" id="pool"></div>
+    </div>
+    <div class="col">
+      <div class="card" style="--ac:var(--pk)">
+        <div class="kicker" id="kS"></div>
+        <div class="slots" id="slots"></div>
+        <div class="btns">
+          <button class="btn pri" id="chk4" style="flex:1"></button>
+          <button class="btn ctr" id="reset4" style="flex:1"></button>
+        </div>
+        <div class="verdict hint" id="v4"></div>
+      </div>
+      <div class="card hide" id="conclCard" style="--ac:var(--yl)">
+        <div class="kicker" id="kC" style="--ac:var(--yl)"></div>
+        <div class="concl" id="concl"></div>
+      </div>
+    </div>
+  </div>
+  <div class="hints" id="hints4"></div>
+</section>
+
+<!-- 5 ふり返り -->
+<section class="scene" id="s5" data-step="ふり返り" data-step-mn="Эргэн харах" style="--dot:#facc15">
+  <div class="qbar" style="border-color:rgba(250,204,21,.45)">
+    <span class="mark" style="background:linear-gradient(135deg,var(--yl),var(--or))">★</span>
+    <div class="grow">
+      <div class="qtext" id="q5"></div>
+      <div class="sub" id="sub5"></div>
+    </div>
+  </div>
+  <div class="mt">
+    <div class="col" style="overflow:hidden">
+      <div class="mlist" id="mlist">
+        <div class="mbox" style="--c:var(--or)"></div>
+        <div class="mbox" style="--c:var(--gr)"></div>
+        <div class="mbox" style="--c:var(--cy)"></div>
+        <div class="mbox" style="--c:var(--pk)"></div>
+      </div>
+      <div class="hint2" id="next5"></div>
+    </div>
+    <div class="col">
+      <div class="card" style="--ac:var(--yl)">
+        <div class="kicker" id="kR"></div>
+        <div class="rrow"><span class="lab" data-rl="0"></span><div class="stars"><button data-rf="0" data-v="1">★</button><button data-rf="0" data-v="2">★★</button><button data-rf="0" data-v="3">★★★</button></div></div>
+        <div class="rrow"><span class="lab" data-rl="1"></span><div class="stars"><button data-rf="1" data-v="1">★</button><button data-rf="1" data-v="2">★★</button><button data-rf="1" data-v="3">★★★</button></div></div>
+        <div class="rrow"><span class="lab" data-rl="2"></span><div class="stars"><button data-rf="2" data-v="1">★</button><button data-rf="2" data-v="2">★★</button><button data-rf="2" data-v="3">★★★</button></div></div>
+        <div class="verdict hint" id="vR"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>
+  <button id="prev">←</button><span id="pg"></span><button id="next">→</button>
+</footer>
+
+<script>
+/* ===== 共通 ===== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const setA=(sel,a)=>{const e=$(sel);for(const k in a)e.setAttribute(k,a[k]);};
+const shuffle=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
+
+/* ===== 言語 ===== */
+let LANG='ja';
+const L=(ja,mn)=>LANG==='mn'?mn:ja;
+const langHooks=[];
+function trOne(e){
+  const svg=e instanceof SVGElement;
+  if(e.dataset.ja===undefined)e.dataset.ja=svg?e.textContent:e.innerHTML;
+  const v=LANG==='mn'?e.dataset.mn:e.dataset.ja;
+  if(svg){if(e.textContent!==v)e.textContent=v;}else if(e.innerHTML!==v)e.innerHTML=v;
+}
+function setLang(l){
+  LANG=l;
+  document.documentElement.lang=l==='mn'?'mn':'ja';
+  document.body.classList.toggle('mn',l==='mn');
+  $$('[data-mn]').forEach(trOne);
+  langHooks.forEach(f=>f());
+  $('#langbtn').textContent='🌐 '+(l==='mn'?'日本語':'Монгол');
+  try{localStorage.setItem('omosa3-lang',l);}catch(e){}
+}
+$('#langbtn').onclick=()=>setLang(LANG==='mn'?'ja':'mn');
+$$('.sc-btns button').forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);$('#start').classList.add('hide');go(0);});
+
+/* ===== 得点（個人の記録ではなく、学習の励まし） ===== */
+let EXP=0; const awarded=new Set();
+function awardExp(key,n){
+  if(awarded.has(key))return; awarded.add(key); EXP+=n;
+  const t=$('#toast'); t.textContent=`+${n} EXP`; t.classList.add('show');
+  clearTimeout(awardExp.tm); awardExp.tm=setTimeout(()=>t.classList.remove('show'),1400);
+  renderHud();
+}
+function renderHud(){
+  $('#expChip').textContent='EXP '+EXP;
+  $('#lvChip').textContent='Lv.'+(Math.floor(EXP/50)+1);
+}
+
+/* 日付 */
+function showDate(){const d=new Date(),m=d.getMonth()+1,dd=d.getDate(),w=d.getDay();
+  $('#date').textContent=L(`${m}月${dd}日（${'日月火水木金土'[w]}）`,`${m}-р сар ${dd} (${['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'][w]})`);}
+langHooks.push(showDate);
+
+/* ===== 画面切りかえ ===== */
+const scenes=$$('.scene');let cur=0;
+scenes.forEach((s,i)=>{const b=document.createElement('button');b.onclick=()=>go(i);$('#steps').appendChild(b);});
+function stepLabels(){$$('#steps button').forEach((b,i)=>b.textContent=L(scenes[i].dataset.step,scenes[i].dataset.stepMn));}
+langHooks.push(stepLabels);
+function go(i){cur=Math.max(0,Math.min(scenes.length-1,i));
+  scenes.forEach((s,j)=>s.classList.toggle('on',j===cur));
+  $$('#steps button').forEach((b,j)=>{b.classList.toggle('on',j===cur);b.classList.toggle('done',j<cur);});
+  $('#pg').textContent=(cur+1)+' / '+scenes.length;$('#prev').disabled=cur===0;$('#next').disabled=cur===scenes.length-1;}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{
+  if(!$('#start').classList.contains('hide'))return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+$('#fs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else{const p=d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}}catch(e){}};
+
+/* ===== タイマー ===== */
+let tLeft=300,tRun=false,tInt=null,actx=null;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function tShow(){$('#tbig').textContent=fmt(tLeft);$('#tpill').textContent=fmt(tLeft);$('#tgo').textContent=tRun?L('ストップ','Зогсоох'):L('スタート','Эхлэх');}
+langHooks.push(tShow);
+function beep(){try{if(!actx)return;[0,.35,.7].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.3);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.3);});}catch(e){}}
+function tStart(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  if(tLeft<=0)return;tRun=true;$('#tpill').className='run';clearInterval(tInt);
+  tInt=setInterval(()=>{tLeft--;if(tLeft<=0){tLeft=0;tRun=false;clearInterval(tInt);$('#tpill').className='end';beep();}tShow();},1000);tShow();}
+function tStop(){tRun=false;clearInterval(tInt);tShow();}
+$('#tbtn').onclick=()=>$('#tpanel').classList.toggle('open');
+$$('[data-min]').forEach(b=>b.onclick=()=>{tStop();tLeft=b.dataset.min*60;$('#tpill').className='run';tShow();});
+$$('[data-quick]').forEach(b=>b.onclick=()=>{tStop();tLeft=b.dataset.quick*60;$('#tpanel').classList.add('open');tStart();});
+$('#tplus').onclick=()=>{tLeft+=60;tShow();};$('#tminus').onclick=()=>{tLeft=Math.max(0,tLeft-60);tShow();};
+$('#tgo').onclick=()=>tRun?tStop():tStart();
+$('#treset').onclick=()=>{tStop();tLeft=300;$('#tpill').className='';tShow();};
+$('#tpill').onclick=()=>$('#tpanel').classList.toggle('open');
+
+/* ===== 学び方（えらぶだけ。記録はしない） ===== */
+let mode='solo';
+const MODES=[
+  {k:'solo',ja:'ひとりで',mn:'Ганцаараа',sj:'じぶんのペースで、予想から試そう',sm:'Өөрийн хурдаар таамаглалаас эхэлье'},
+  {k:'friend',ja:'友だちと',mn:'Найзтайгаа',sj:'ヒントのことばを使って、伝え合おう',sm:'Туслах үгсээр бие биедээ хэлье'},
+  {k:'teacher',ja:'先生と',mn:'Багштайгаа',sj:'わからないところは、先生にきこう',sm:'Ойлгоогүй зүйлээ багшаас асуу'}
+];
+function renderModes(){
+  $('#kMode').textContent=L('// 今日の学び方（えらぶだけ。記録はしません）','// Өнөөдрийн сурах арга (сонгоход л болно. Бүртгэхгүй)');
+  const box=$('#modes');box.innerHTML='';
+  MODES.forEach(m=>{const b=document.createElement('button');b.className='mode'+(m.k===mode?' sel':'');
+    b.innerHTML=`<b>${L(m.ja,m.mn)}</b><span>${L(m.sj,m.sm)}</span>`;
+    b.onclick=()=>{mode=m.k;renderModes();};box.appendChild(b);});
+}
+langHooks.push(renderModes);
+
+/* ===== ことばのヒント（話すときの目安。記録はしない） ===== */
+const FRAMES=[
+  ['わたしは〇〇だと思います','Миний бодлоор ... гэж бодож байна'],
+  ['なぜなら、〇〇だからです','Учир нь ... учраас'],
+  ['〇〇さんの意見に、つけたして','... хүний санаанд нэмж хэлэхэд'],
+  ['〇〇さんに聞きたいです','... хүнээс асуумаар байна'],
+  ['ちがう考えもあると思います','Өөр бодол ч байж магадгүй']
+];
+function renderHints(){
+  $$('.hints').forEach(box=>{
+    box.innerHTML='';
+    const k=document.createElement('span');k.className='kicker';k.textContent=L('// ことばのヒント','// Үгийн туслах');box.appendChild(k);
+    FRAMES.forEach(([ja,mn])=>{const f=document.createElement('span');f.className='frame';f.textContent=L(ja,mn);box.appendChild(f);});
+  });
+}
+langHooks.push(renderHints);
+
+/* ===== 1 よそう（個人の予想） ===== */
+let p1=null,r1=null,rev1=false;
+$$('[data-p1]').forEach(b=>b.onclick=()=>{p1=b.dataset.p1;awardExp('p1',10);renderS1();});
+$$('[data-r1]').forEach(b=>b.onclick=()=>{r1=b.dataset.r1;renderS1();});
+$('#reveal1').onclick=()=>{if(!p1)return;rev1=true;awardExp('p2',10);renderS1();};
+function renderS1(){
+  $('#q1').textContent=L('大きいソフトボールと小さいドッジボール。重いのはどっち？','Том зөөлөн бөмбөг ба жижиг додж бөмбөг. Аль нь илүү хүнд вэ?');
+  $('#sub1').textContent=L('①自分の予想 → ②こたえを見る → ③なぜかを考える','① Өөрийн таамаглал → ② Хариулт харах → ③ Яагаад гэдгийг бодох');
+  $('#quick1').textContent=L('考える 3分','Бодох 3 мин');
+  $('#lbS').textContent=L('ソフトボール','Зөөлөн бөмбөг');
+  $('#lbD').textContent=L('ドッジボール','Додж бөмбөг');
+  $('#k1a').textContent=L('① 自分の予想','① Өөрийн таамаглал');
+  $('#h1a').textContent=L('どっちが重い？','Аль нь илүү хүнд вэ?');
+  const pb=$$('[data-p1]');
+  pb[0].textContent=L('ソフトボール','Зөөлөн бөмбөг');pb[1].textContent=L('ドッジボール','Додж бөмбөг');pb[2].textContent=L('同じ','Адил');
+  $('#k1b').textContent=L('② なぜそう思う？（えらばなくてもOK）','② Яагаад тэгж бодсон бэ? (сонгохгүй ч болно)');
+  const rb=$$('[data-r1]');
+  rb[0].textContent=L('大きいから重いと思う','Том байгаа учраас илүү хүнд гэж бодож байна');
+  rb[1].textContent=L('小さいから軽いと思う','Жижиг байгаа учраас хөнгөн гэж бодож байна');
+  rb[2].textContent=L('持ってみないと分からない','Барьж үзэхгүйгээр мэдэхгүй');
+  $$('[data-p1]').forEach(b=>b.classList.toggle('sel',b.dataset.p1===p1));
+  $$('[data-r1]').forEach(b=>b.classList.toggle('sel',b.dataset.r1===r1));
+  $('#reveal1').textContent=L('③ こたえを見る','③ Хариулт харах');
+  $('#reveal1').disabled=!p1||rev1;
+  const v=$('#v1');
+  if(!rev1){v.className='verdict hint';v.textContent=L('自分の予想を選んだら、「こたえを見る」','Өөрийн таамаглалаа сонгоод "Хариулт харах"');return;}
+  if(p1==='d'){v.className='verdict ok';v.textContent=L('せいかい！ ドッジボールの方が重い。\n大きさだけでは、重さは決められない。','Зөв! Додж бөмбөг илүү хүнд.\nЗөвхөн хэмжээгээр жинг тодорхойлж болохгүй.');}
+  else{v.className='verdict ng';v.textContent=L('ざんねん… ドッジボールの方が重いよ。\n大きさだけでは、重さは決められない。','Харамсалтай… Додж бөмбөг илүү хүнд.\nЗөвхөн хэмжээгээр жинг тодорхойлж болохгүй.');}
+}
+langHooks.push(renderS1);
+
+/* ===== 2 形の実験（個人の予想） ===== */
+const SHAPES={
+  ball:'M150 40A60 60 0 1 1 149.9 40Z',
+  long:'M40 90Q40 70 60 70H240Q260 70 260 90V110Q260 130 240 130H60Q40 130 40 110Z',
+  flat:'M40 110A110 28 0 1 1 260 110A110 28 0 1 1 40 110Z'
+};
+let f1=null,shape='ball',shapeCh=false;
+$$('[data-f1]').forEach(b=>b.onclick=()=>{f1=b.dataset.f1;awardExp('f1',10);renderS2();});
+$$('[data-shape]').forEach(b=>b.onclick=()=>{shape=b.dataset.shape;shapeCh=true;renderS2();});
+function renderS2(){
+  $('#clay').setAttribute('d',SHAPES[shape]);
+  $('#lbClay').textContent=L('ねんど（1かたまり）','Пластилин (нэг бөмбөлөг)');
+  $('#q2').textContent=L('形がかわったら、重さもかわるかな？','Хэлбэр өөрчлөгдвөл жин ч өөрчлөгдөх үү?');
+  $('#sub2').textContent=L('①自分の予想 → ②ねんどの形をかえる → ③結果をくらべる','① Өөрийн таамаглал → ② Хэлбэр өөрчлөх → ③ Үр дүнг харьцуулах');
+  $('#k2a').textContent=L('① 自分の予想','① Өөрийн таамаглал');
+  $('#h2a').textContent=L('重さは、かわる？ かわらない？','Жин өөрчлөгдөх үү, үгүй юу?');
+  const fb=$$('[data-f1]');
+  fb[0].textContent=L('かわる','Өөрчлөгдөнө');fb[1].textContent=L('かわらない','Өөрчлөгдөхгүй');
+  fb.forEach(b=>b.classList.toggle('sel',b.dataset.f1===f1));
+  $('#k2b').textContent=L('② ねんどをかえる','② Пластилин хэлбэрээ өөрчлөх');
+  $('#h2b').textContent=L('まるめる・のばす・ひらたくする','Бөмбөрцөглөх, сунгах, тэгшлэх');
+  const sb=$$('[data-shape]');
+  sb[0].textContent=L('まるめる','Бөмбөрцөглөх');sb[1].textContent=L('のばす','Сунгах');sb[2].textContent=L('ひらたくする','Тэгшлэх');
+  sb.forEach(b=>b.classList.toggle('sel',b.dataset.shape===shape));
+  const v=$('#v2');
+  if(!f1||!shapeCh){v.className='verdict hint';v.textContent=L('自分の予想を選んで、ねんどの形をかえてみよう','Өөрийн таамаглалаа сонгоод, пластилиныг хэлбэрлэж үзье');return;}
+  if(f1==='n'){awardExp('f2',10);v.className='verdict ok';v.textContent=L('あたり！ 形がかわっても、重さはかわらない。','Зөв! Хэлбэр өөрчлөгдсөн ч жин өөрчлөгдөхгүй.');}
+  else{v.className='verdict ng';v.textContent=L('ちがった… 形をかえても、重さはかわらないよ。','Буруу… Хэлбэр өөрчлөгдсөн ч жин өөрчлөгдөхгүй.');}
+}
+langHooks.push(renderS2);
+
+/* ===== 3 てんびん ===== */
+const W={batt:20,comp:30,sis:24,nori:32};
+const NM={batt:['電池','Батарей'],comp:['コンパス','Луужин'],sis:['はさみ','Хайч'],nori:['のり','Цавуу']};
+let pans={L:[],R:[]};
+const MISSIONS=[
+  {L:['batt'],R:['comp'],ok:'R',ja:'電池を左、コンパスを右にのせます。どっちが下がる？',mn:'Батарейг зүүн, луужинг баруун таваг дээр тавина. Аль нь доош унах вэ?'},
+  {L:['nori'],R:['sis'],ok:'L',ja:'のりを左、はさみを右にのせます。どっちが下がる？',mn:'Цавууг зүүн, хайчийг баруун таваг дээр тавина. Аль нь доош унах вэ?'},
+  {L:['batt','batt','batt'],R:['comp','comp'],ok:'E',ja:'電池3こを左、コンパス2こを右にのせます。数が多いほうが重い？',mn:'Батарей 3-ыг зүүн, луужин 2-ыг баруун таваг дээр тавина. Тоо их нь илүү хүнд үү?'}
+];
+let mIdx=0,mPick=null,mPlaced=false,side='L';
+const sumOf=a=>a.reduce((s,k)=>s+W[k],0);
+const itemsTxt=a=>a.length?a.map(k=>L(NM[k][0],NM[k][1])).join(' + '):L('（なし）','(хоосон)');
+const dirOf=()=>{const d=sumOf(pans.R)-sumOf(pans.L);return d>0?'R':d<0?'L':'E';};
+const dirTxt=d=>d==='R'?L('右が下がった','Баруун доош унасан'):d==='L'?L('左が下がった','Зүүн доош унасан'):L('つり合った','Тэнцвэртэй');
+function renderBal(){
+  const diff=sumOf(pans.R)-sumOf(pans.L);
+  const t=Math.max(-18,Math.min(18,diff*0.8))*Math.PI/180;
+  const R=330,cx=500,cy=180;
+  const lx=cx-R*Math.cos(t),ly=cy-R*Math.sin(t),rx=cx+R*Math.cos(t),ry=cy+R*Math.sin(t);
+  setA('#beamLine',{x1:lx,y1:ly,x2:rx,y2:ry});
+  setA('#hL',{x1:lx,y1:ly,x2:lx,y2:ly+130});
+  setA('#hR',{x1:rx,y1:ry,x2:rx,y2:ry+130});
+  setA('#panL',{x:lx-115,y:ly+130});
+  setA('#panR',{x:rx-115,y:ry+130});
+  setA('#lblL',{x:lx,y:ly+186});
+  setA('#lblR',{x:rx,y:ry+186});
+  $('#lblL').textContent=itemsTxt(pans.L);
+  $('#lblR').textContent=itemsTxt(pans.R);
+  const v=$('#vd');
+  if(!pans.L.length&&!pans.R.length){v.className='verdict hint';v.textContent=L('おさらにものをのせてみよう','Таваг дээр эд зүйл тавьж үзье');}
+  else if(diff===0){v.className='verdict ok';v.textContent=L('つり合った！ 同じ重さ','Тэнцвэртэй! Адил жинтэй');}
+  else{v.className='verdict ng';v.textContent=dirTxt(diff>0?'R':'L');}
+}
+function renderMission(){
+  const m=MISSIONS[mIdx];
+  $('#kM').textContent=L(`ミッション ${mIdx+1} / ${MISSIONS.length}　① よそう → ② のせる`,`Даалгавар ${mIdx+1} / ${MISSIONS.length}　① Таамаглах → ② Тавих`);
+  $('#mText').textContent=L(m.ja,m.mn);
+  const mb=$$('[data-mp]');
+  mb[0].textContent=L('左が下がる','Зүүн доош');mb[1].textContent=L('右が下がる','Баруун доош');mb[2].textContent=L('つり合う','Тэнцвэртэй');
+  mb.forEach(b=>b.classList.toggle('sel',b.dataset.mp===mPick));
+  $('#mPlace').textContent=L('のせる','Тавих');
+  $('#mPlace').disabled=!mPick||mPlaced;
+  $('#mNext').textContent=mIdx>=MISSIONS.length-1?L('おわり','Дуусгах'):L('つぎのミッション','Дараагийн даалгавар');
+  $('#mNext').classList.toggle('hide',!mPlaced);
+  $('#mNext').disabled=mIdx>=MISSIONS.length-1;
+  const v=$('#mVerdict');
+  if(!mPlaced){v.className='verdict hint';v.textContent=L('よそうを選んで、「のせる」を押そう','Таамаглалаа сонгоод "Тавих" дарна уу');return;}
+  const ok=mPick===m.ok;
+  if(ok)awardExp('m'+mIdx,15);
+  v.className='verdict '+(ok?'ok':'ng');
+  v.textContent=(ok?L('よそうはあたり！ ','Таамаглал зөв! '):L('よそうとちがった… なぜかな？ ','Таамаглал буруу… Яагаад вэ? '))+L('結果：','Үр дүн: ')+dirTxt(dirOf());
+}
+$$('[data-mp]').forEach(b=>b.onclick=()=>{mPick=b.dataset.mp;renderMission();});
+$('#mPlace').onclick=()=>{const m=MISSIONS[mIdx];pans={L:[...m.L],R:[...m.R]};mPlaced=true;renderBal();renderMission();};
+$('#mNext').onclick=()=>{if(mIdx<MISSIONS.length-1){mIdx++;mPick=null;mPlaced=false;pans={L:[],R:[]};renderBal();renderMission();}};
+$$('[data-side]').forEach(b=>b.onclick=()=>{side=b.dataset.side;renderFree();});
+$$('[data-item]').forEach(b=>b.onclick=()=>{pans[side].push(b.dataset.item);renderBal();renderFree();});
+['#panL','#lblL'].forEach(s=>$(s).onclick=()=>{pans.L.pop();renderBal();});
+['#panR','#lblR'].forEach(s=>$(s).onclick=()=>{pans.R.pop();renderBal();});
+$('#clearBal').onclick=()=>{pans={L:[],R:[]};renderBal();};
+function renderFree(){
+  $('#kF').textContent=L('じゆう実験（ものと皿をえらんで、ためそう）','Чөлөөт туршилт (эд зүйл, таваг сонгоод туршина)');
+  const sb=$$('[data-side]');
+  sb[0].textContent=L('左のおさら','Зүүн таваг');sb[1].textContent=L('右のおさら','Баруун таваг');
+  sb.forEach(b=>b.classList.toggle('sel',b.dataset.side===side));
+  $$('[data-item]').forEach(b=>{b.textContent=L(NM[b.dataset.item][0],NM[b.dataset.item][1]);});
+  $('#clearBal').textContent=L('ぜんぶ消す','Бүгдийг арилгах');
+}
+function renderS3(){
+  $('#q3').textContent=L('てんびんで、自分の予想をたしかめよう','Тэнцвэрээр өөрийн таамаглалаа шалгая');
+  $('#sub3').textContent=L('ミッションごとに、①よそう → ②のせる → ③結果を見よう','Даалгавар бүрт ① Таамаглах → ② Тавих → ③ Үр дүнг харах');
+}
+langHooks.push(()=>{renderS3();renderBal();renderMission();renderFree();});
+
+/* ===== 4 まとめの流れ（並べかえ） ===== */
+const SENT=[
+  {id:'a',ja:'手で持つだけでは、くらべにくいことがある。',mn:'Зөвхөн гараараа барихад харьцуулахад хэцүү зүйл байдаг.'},
+  {id:'b',ja:'大きさだけでは、重さは決められない。',mn:'Зөвхөн хэмжээгээр жинг тодорхойлж болохгүй.'},
+  {id:'c',ja:'形がかわっても、重さはかわらない。',mn:'Хэлбэр өөрчлөгдсөн ч жин өөрчлөгдөхгүй.'},
+  {id:'d',ja:'てんびんを使うと、重いほうが下がってくらべられる。',mn:'Тэнцвэр ашиглавал илүү хүнд тал доош унаж харьцуулж болно.'}
+];
+const CORRECT='abcd';
+let order=[],poolIds=[],checked4=false;
+function newPool(){let p;do{p=shuffle(SENT.map(s=>s.id));}while(p.join('')===CORRECT);poolIds=p;}
+newPool();
+const sById=id=>SENT.find(s=>s.id===id);
+function renderS4(){
+  $('#q4').textContent=L('考えを、話の流れの順にならべよう','Санаагаа ярианы дарааллаар жигдлэе');
+  $('#sub4').textContent=L('カードをタップして順に入れます。入れたカードをタップすると戻ります','Картыг дарж дарааллаар оруулна. Оруулсан картыг дарвал буцна');
+  $('#kP').textContent=L('カード','Карт');
+  $('#kS').textContent=L('話の流れ（1→4）','Ярианы урсгал (1→4)');
+  $('#chk4').textContent=L('流れをたしかめる','Урсгалыг шалгах');
+  $('#reset4').textContent=L('やりなおす','Дахин эхлэх');
+  $('#kC').textContent=L('まとめの文（できあがり）','Дүгнэлтийн өгүүлбэр (бэлэн)');
+  const pool=$('#pool');pool.innerHTML='';
+  poolIds.filter(id=>!order.includes(id)).forEach(id=>{
+    const b=document.createElement('button');b.className='pick';b.textContent=L(sById(id).ja,sById(id).mn);
+    b.onclick=()=>{if(order.length<4){order.push(id);checked4=false;renderS4();}};
+    pool.appendChild(b);
+  });
+  const slots=$('#slots');slots.innerHTML='';
+  for(let i=0;i<4;i++){
+    const d=document.createElement('button');d.className='slot'+(order[i]?' filled':'');
+    const no=document.createElement('span');no.className='no';no.textContent=i+1;d.appendChild(no);
+    const tx=document.createElement('span');
+    if(order[i]){tx.textContent=L(sById(order[i]).ja,sById(order[i]).mn);}
+    else{tx.textContent=L('ここにカードを入れよう','Энд картыг оруулна уу');tx.style.color='var(--mu)';}
+    d.appendChild(tx);
+    d.onclick=()=>{if(order[i]){order.splice(i,1);checked4=false;renderS4();}};
+    slots.appendChild(d);
+  }
+  const v=$('#v4'),cc=$('#conclCard');
+  if(!checked4||order.length<4){v.className='verdict hint';v.textContent=L('4まいならべたら「流れをたしかめる」を押そう','4 картыг жигдлээд "Урсгалыг шалгах" дарна уу');cc.classList.add('hide');return;}
+  if(order.join('')===CORRECT){
+    awardExp('o1',20);
+    v.className='verdict ok';v.textContent=L('わかりやすい流れ！','Ойлгомжтой урсгал!');
+    cc.classList.remove('hide');
+    $('#concl').textContent=L(order.map(id=>sById(id).ja).join(''),order.map(id=>sById(id).mn).join(' '));
+  }else{
+    v.className='verdict ng';v.textContent=L('流れが少しちがうみたい。「手で持つ」→「大きさ」→「形」→「てんびん」の順で考えてみよう','Урсгал бага зэрэг зөрж байна. "Гараараа барих" → "Хэмжээ" → "Хэлбэр" → "Тэнцвэр" гэсэн дарааллаар бодоорой');
+    cc.classList.add('hide');
+  }
+}
+$('#chk4').onclick=()=>{if(order.length===4){checked4=true;renderS4();}};
+$('#reset4').onclick=()=>{order=[];checked4=false;newPool();renderS4();};
+langHooks.push(renderS4);
+
+/* ===== 5 ふり返り ===== */
+const MBOX=[
+  {ja:'手で持つだけでは、くらべにくいことがある。',mn:'Зөвхөн гараараа барихад харьцуулахад хэцүү зүйл байдаг.'},
+  {ja:'大きさや形だけでは、重さは<em>決められない</em>。',mn:'Зөвхөн хэмжээ, хэлбэрээр жинг <em>тодорхойлж болохгүй</em>.'},
+  {ja:'てんびんを使うと、重い方が<em>下がって</em>くらべられる。',mn:'Тэнцвэр ашиглавал илүү хүнд тал <em>доош унаж</em> харьцуулж болно.'},
+  {ja:'次の時間は、重さを<em>数</em>で表す方法を考えよう。',mn:'Дараагийн цагт жинг <em>тоогоор</em> илэрхийлэх аргыг бодъё.'}
+];
+let revN=0;
+$('#s5').addEventListener('click',e=>{
+  if(e.target.closest('button'))return;
+  const b=$$('#mlist .mbox');
+  if(revN<b.length){b[revN].classList.add('show');revN++;}
+  else{revN=0;b.forEach(x=>x.classList.remove('show'));}
+});
+let refl=[0,0,0];
+$$('[data-rf]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rf;refl[i]=+b.dataset.v;renderS5();});
+function renderS5(){
+  $('#q5').textContent=L('今日の学びを、ふり返ろう','Өнөөдрийн суралцсанаа эргэн харъя');
+  $('#sub5').textContent=L('画面をタップすると、ことばが順番に出てきます','Дэлгэц дээр дарахад үгс дараалан гарна');
+  $$('#mlist .mbox').forEach((b,i)=>{b.innerHTML=L(MBOX[i].ja,MBOX[i].mn);});
+  $('#kR').textContent=L('ふり返り（自分で星をえらぼう）','Эргэн харах (өөрөө одоор сонго)');
+  const labs=[['自分の予想を、理由をつけて選べた','Өөрийн таамаглалаа шалтгаантай сонгож чадсан'],['てんびんで、予想をたしかめられた','Тэнцвэрээр таамаглалаа шалгаж чадсан'],['自分の言葉で、まとめられた','Өөрийн үгээр нэгтгэж чадсан']];
+  $$('[data-rl]').forEach(s=>{const i=+s.dataset.rl;s.textContent=L(labs[i][0],labs[i][1]);});
+  $$('[data-rf]').forEach(b=>b.classList.toggle('sel',refl[+b.dataset.rf]>=+b.dataset.v));
+  const v=$('#vR');
+  if(refl.every(x=>x>0)){awardExp('r1',20);v.className='verdict ok';v.textContent=L('よくできました！ ふり返り完了。','Маш сайн! Эргэн харалт дууслаа.');}
+  else{v.className='verdict hint';v.textContent=L('3つの項目に星をつけると、EXPがもらえます','Гурван зүйлд одоо тавивал EXP авна');}
+  $('#next5').textContent=L('つぎの時間：重さを数で表そう','Дараагийн цаг: Жинг тоогоор илэрхийлье');
+}
+langHooks.push(renderS5);
+
+/* ===== 初期表示 ===== */
+$('#clay').setAttribute('d',SHAPES.ball);
+renderHud();
+langHooks.forEach(f=>f());
+renderBal();
+go(0);
+</script>
+</body>
 </html>

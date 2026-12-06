@@ -1,0 +1,193 @@
+/* =========================================================
+   むん先生の学習クエスト デザイン改善 v2 （2026-12-05）
+   ・もとの配色・テーマ（ショップで買える色）・JSの仕組みはそのまま
+   ・読みやすさ／タップしやすさ／動きの配慮 だけを上から整える上書きCSS
+   ・index.html の </head> 直前で読み込むので、このファイルが最後に効きます
+   ※ 気に入らない部分は、このファイルの該当ブロックを消せば元に戻ります
+========================================================= */
+
+/* ---------- 1. 文字を読みやすく（暗いテーマの本文色を少し明るく） ---------- */
+/* テーマ付き body（theme-light など）は元の変数が優先されるので壊しません */
+body {
+  --text-main: #b3c1d8;            /* もと #94a3b8 → 小さい文字でも読める明るさに */
+  --line: rgba(163, 184, 216, .22);
+  text-rendering: optimizeLegibility;
+}
+body:not([class*="theme-"]) .app-desc,
+body:not([class*="theme-"]) .cat-head p,
+body:not([class*="theme-"]) .section-lead,
+body:not([class*="theme-"]) .parent-note {
+  color: #c0cde2;
+}
+.app-desc { line-height: 1.65; letter-spacing: .01em; }
+.app-title { letter-spacing: .015em; }
+.section-lead, .cat-head p { line-height: 1.8; }
+
+/* ---------- 2. ヒーロー：タイトルのにじみを抑え、本文との差をはっきり ---------- */
+.hero { padding-top: 34px; }
+.hero-main {
+  border-radius: 28px;
+  box-shadow: 0 24px 60px -18px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.hero-title .t1, .hero-title .t2 {
+  filter: drop-shadow(0 2px 10px rgba(0,229,255,.14));
+}
+.hero-lead { font-size: 1.08rem; }
+.tag-chip { padding: 7px 16px; background: rgba(0,229,255,.09); }
+.fact { padding: 8px 13px; border-radius: 999px; }
+
+/* ---------- 3. パネル／カード：影を柔らかく、輪郭をはっきり ---------- */
+.panel, .card {
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  box-shadow: 0 18px 44px -14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.app {
+  /* v4：すりガラス（backdrop-filter）をやめました。169枚すべてにかかっていて、
+     高精細なタブレットのChromeで「カードがちらつく／出ない」原因になりやすいため。見た目はほぼ同じです */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 6px 18px -8px rgba(0,0,0,.45);
+  border-color: color-mix(in srgb, var(--c) 32%, transparent);
+}
+.app:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px -10px rgba(0,0,0,.5),
+              0 0 16px color-mix(in srgb, var(--c) 26%, transparent);
+}
+.app-link { min-height: 132px; }
+.app-link:focus-visible, .chip:focus-visible, .btn:focus-visible {
+  outline: 3px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+.app-icon { border-radius: 14px; }
+
+/* カテゴリ見出し：下にうっすら区切りを入れて、棚が見つけやすく */
+.cat { margin-top: 40px; }
+.cat-head { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.cat-head h2 .ci { box-shadow: none; }
+
+/* ---------- 4. タップしやすく（子ども＋タブレット／Chromebook向け・最小44px目安） ---------- */
+.icon-btn { width: 44px; height: 44px; }
+.chip { min-height: 44px; padding: 9px 18px; }
+.fav { width: 38px; height: 38px; font-size: .95rem; }
+.app-link { padding-right: 52px; }
+/* 横に広いカードの「PLAY ▶」用スペースは元のまま残す */
+@container (min-width: 540px) {
+  .app-link { padding-right: 170px; }
+}
+.search-tools button, .view-toggle button { width: 44px; height: 44px; }
+.mqf-gb { min-height: 44px; }
+.mqf-c { min-height: 40px; }
+.mqf-fv { width: 44px; height: 44px; }
+.btn { min-height: 48px; }
+.btn-sm { min-height: 40px; }
+
+/* ---------- 5. ヘッダーと「さがす」バーを少しだけスッキリ ---------- */
+.site-header {
+  box-shadow: 0 10px 30px -18px rgba(0,0,0,.8);
+}
+.site-nav a { padding: 10px 12px; }
+.site-nav a:hover { background: var(--soft); color: var(--text-bright); }
+.finder { padding-top: 14px; }
+.search-box {
+  height: 54px; border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+.mqf-open { border-radius: 20px; border-width: 1.5px; }
+.mqf-grades { border-radius: 20px; }
+.mqf-it { border-radius: 16px; }
+.mqf-dlg { border-radius: 26px; }
+
+/* チップの横スクロール：右端のフェードは残しつつ、はみ出し感を弱く */
+.chips { padding-top: 14px; padding-bottom: 6px; gap: 9px; }
+
+/* ---------- 6. 明るいテーマでは影を軽く（眩しさ・重さ対策） ---------- */
+body.theme-light .panel, body.theme-light .card,
+body.theme-sakura .panel, body.theme-sakura .card {
+  box-shadow: 0 14px 34px -16px rgba(15,23,42,.22), inset 0 1px 0 rgba(255,255,255,.7);
+}
+body.theme-light .app, body.theme-sakura .app {
+  box-shadow: 0 6px 16px -8px rgba(15,23,42,.18);
+}
+body.theme-light .hero-title .t1, body.theme-light .hero-title .t2,
+body.theme-sakura .hero-title .t1, body.theme-sakura .hero-title .t2 {
+  filter: none;
+}
+body.theme-light .cyber-grid, body.theme-sakura .cyber-grid { display: none; }
+
+/* ---------- 7. 動きの配慮：OSで「動きを減らす」設定のときは止める ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cyber-grid { animation: none; }
+  #boot-scan { display: none !important; }
+  .app, .pill, .pickup, .btn, .chip, .mqf-open { transition: none; }
+  .app { animation: none; }
+  .glow-orb { animation: none !important; }
+}
+
+/* 光の玉：巨大なぼかし（blur 150px）をやめて、同じ見た目のグラデーションに（GPUをほとんど使いません） */
+.glow-orb {
+  filter: none; opacity: .5; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--orb, #00e5ff) 18%, transparent), transparent 100%) !important;
+}
+.orb-1 { --orb: var(--accent-cyan); }
+.orb-2 { --orb: var(--accent-purple); }
+.orb-3 { --orb: var(--accent-pink); }
+
+/* ---------- 8. スマホ：余白と見出しを整える ---------- */
+@media (max-width: 600px) {
+  .wrap { padding: 0 16px; }
+  .section { padding: 34px 0; }
+  .hero { padding-top: 20px; }
+  .hero-main { padding: 26px 20px; border-radius: 24px; }
+  .hero-cta .btn { flex: 1 1 auto; }
+  .cat { margin-top: 32px; }
+  .cat-head h2 { font-size: 1.22rem; }
+  .finder { top: var(--header-h); }
+  #scroll-top { display: none; }
+}
+
+/* ---------- 9. 大きい画面：横幅いっぱいに広がりすぎない ---------- */
+@media (min-width: 1500px) {
+  .wrap { max-width: 1360px; }
+}
+
+/* =========================================================
+   v4 追加（2026-12-06）
+   A. タブレット・スマホでは「動く背景」をとめる（傾けた巨大な格子を動かし続けるのは重いため）
+   B. 本文・ボタンまわりの仕上げ
+========================================================= */
+
+/* ---------- A. タッチ端末：背景の格子を止める（見た目は残す） ---------- */
+@media (hover: none) and (pointer: coarse) {
+  .cyber-grid { animation: none; }
+  .app { animation: none; }
+  body.timer-active .glow-orb { animation: none; }
+}
+/* 画面が細かい（高精細）端末でも、アプリカードの登場アニメを使わない */
+@media (min-resolution: 2.2dppx) {
+  .app { animation: none; }
+}
+
+/* ---------- B. 仕上げ ---------- */
+/* カードの本文は暗いテーマでも読みやすい明るさに（ダークの dim 色を少し持ち上げる） */
+body:not([class*="theme-"]) .app-unit { color: #9fb2cf; }
+/* カードをさわったときの手ごたえ（タップでも分かるように） */
+.app:active { transform: scale(.985); }
+.app-link { -webkit-tap-highlight-color: transparent; }
+/* キーボード操作の目印を、すべてのボタン・リンクに */
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--accent-cyan); outline-offset: 3px; border-radius: 10px;
+}
+/* ヒーローのボタン列：画面がせまくても、ぎゅうぎゅうにならないように */
+.hero-cta { gap: 10px; }
+/* ヘッダー：v3で「先生用」「単元一覧」が増えても、はみ出さない */
+.site-nav a { white-space: nowrap; }
+/* スクロール時の見出し位置（上の固定バーにかくれない） */
+.cat, section[id] { scroll-margin-top: calc(var(--header-h, 64px) + 70px); }
+/* 印刷：背景やボタンを出さず、読めるものだけに */
+@media print {
+  .cyber-grid, .glow-orb, #canvas-bg, .mqf-bar, .mqp-bar, .mqf-fab, #scroll-top, .site-header { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+}
