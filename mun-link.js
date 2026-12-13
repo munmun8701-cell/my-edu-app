@@ -1,5 +1,5 @@
 /* =====================================================================
-   むんクエスト連携キット（mun-link.js）  v1.7  2026.11
+   むんクエスト連携キット（mun-link.js）  v1.8  2026.12
    ---------------------------------------------------------------------
    単元アプリやゲームの </body> の直前に、次の1行を入れるだけで使えます。
      <script src="/mun-link.js"></script>
@@ -14,6 +14,9 @@
        6nennseisannsuu → 6年算数（ほかのフォルダはトップページへ）
    ・保護者が設定した「休けいのお知らせ」が、アプリの中でも出ます。
    ・画面の左下に「🔊よみあげ」ボタンが出ます。オンにすると、さわった文字を読み上げます（文字を選んでいるときは、選んだ文字）。
+   ・見やすさ・読み上げキット（/mun-access.js）を自動で読みこみます（2026.12〜）。
+       トップページで決めた「文字の大きさ・UDフォント・ハイコントラスト」がアプリの中でも使われ、
+       読み上げは端末の中のいちばんよい声で、正しい読み方・文ごとの区切りで読みます。
      出したくないとき： <script src="/mun-link.js" data-tts="off"></script>
    ・学習した時間でコインがもらえます：5分ごとに +1000 C / +10 EXP
        （画面を見ながら操作している時間だけ数えます。ひらいたままの放置や、別のタブにいる間は数えません）
@@ -186,9 +189,21 @@
     put(); setInterval(put, 2000);                     // アプリが画面を書きかえても、ボタンが消えないように
   }
 
+  /* ---------- 見やすさ・読み上げキット（mun-access.js）を読みこむ ---------- */
+  function loadAccess() {
+    if (window.MunAccess || document.querySelector('script[src*="mun-access.js"]')) return;
+    try {
+      var s = document.createElement('script');
+      s.src = (ME && ME.src) ? new URL('mun-access.js', ME.src).href : '/mun-access.js';
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) {}
+  }
+  loadAccess();
+
   /* ---------- 読み上げモード（文字をさわると読み上げる） ---------- */
   var ttsOn = LS.get('mun_tts') === 'on';
-  function speak(t) {
+  function speak(t, el) {
+    if (window.MunAccess) { try { if (window.MunAccess.speak(t, { el: el })) return; } catch (e) {} }
     try {
       t = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 220); if (!t) return;
       speechSynthesis.cancel();
@@ -207,7 +222,7 @@
     else if (pos === 'bottom-right') { b.style.bottom = 'calc(12px + env(safe-area-inset-bottom))'; b.style.right = '120px'; }
     else { b.style.bottom = 'calc(12px + env(safe-area-inset-bottom))'; b.style.left = pos === 'off' ? '12px' : '120px'; }
     var paint = function () { b.textContent = ttsOn ? '🔊 よみあげ ON' : '🔈 よみあげ'; b.classList.toggle('on', ttsOn); b.setAttribute('aria-pressed', ttsOn); };
-    b.onclick = function (e) { e.stopPropagation(); ttsOn = !ttsOn; LS.set('mun_tts', ttsOn ? 'on' : 'off'); paint(); speak(ttsOn ? 'よみあげを オンにしました。もじを さわると よみあげます。' : 'よみあげを オフにしました。'); if (!ttsOn) try { speechSynthesis.cancel(); } catch (er) {} };
+    b.onclick = function (e) { e.stopPropagation(); ttsOn = !ttsOn; LS.set('mun_tts', ttsOn ? 'on' : 'off'); paint(); if (ttsOn) speak('よみあげを オンにしました。もじを さわると よみあげます。'); else { if (window.MunAccess) window.MunAccess.stop(); try { speechSynthesis.cancel(); } catch (er) {} speak('よみあげを オフにしました。'); } };
     paint();
     var put = function () { if (!document.body.contains(b)) document.body.appendChild(b); };
     put(); setInterval(put, 2000);
@@ -215,6 +230,7 @@
       if (!ttsOn || e.target === b) return;
       var sel = String(window.getSelection ? window.getSelection() : '').trim();
       if (sel) { speak(sel); return; }
+      if (window.MunAccess) { var pk = window.MunAccess.pickAt(e); if (pk && pk.text) speak(pk.text, pk.el); return; }
       var el = e.target.closest ? e.target.closest('button, a, label, li, td, th, p, h1, h2, h3, h4, span, div') : e.target;
       if (el) speak(el.innerText || el.textContent);
     }, true);
@@ -276,5 +292,5 @@
   function boot() { fixAboutSoon(); rememberApp(); startSession(); autoBack(); ttsButton(); if (location.pathname.split('/').filter(Boolean).length >= 2) setInterval(studyTick, 15000); }
   if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
 
-  window.MunQuest = { complete: complete, setTotal: setTotal, getProgress: getProgress, visit: visit, backButton: backButton, toast: toast, version: '1.7', learnCoins: function () { return learnLog().c; } };
+  window.MunQuest = { complete: complete, setTotal: setTotal, getProgress: getProgress, visit: visit, backButton: backButton, toast: toast, version: '1.8', learnCoins: function () { return learnLog().c; } };
 })();
