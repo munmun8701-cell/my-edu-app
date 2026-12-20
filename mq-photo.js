@@ -84,6 +84,33 @@
       var d = document.createElement('span'); d.className = 'px-dot'; d.setAttribute('aria-hidden', 'true'); el.appendChild(d);
     });
   }
+  /* セクションの見出しを「左：英字＋日本語／右：説明」にそろえ、番号つきの小見出しを足す */
+  var EYEBROW = { desk: 'Tools', apps: 'Quests', 'park-sec': 'Rewards', lab: 'Challenge', 'learn-guide': 'About', 'for-adults': 'For Adults' };
+  function layout() {
+    var n = 0;
+    $$('main > .section').forEach(function (sec) {
+      var lab = sec.querySelector('.sec-label'); if (!lab || lab.closest('.panel') || lab.dataset.pxl) return;
+      lab.dataset.pxl = '1'; n++;
+      var eb = document.createElement('p'); eb.className = 'px-eyebrow';
+      eb.innerHTML = '<span class="n">' + (n < 10 ? '0' : '') + n + '</span>' + (EYEBROW[sec.id] || '');
+      var P = lab.parentNode, gridOk = P.classList.contains('wrap') || P.classList.contains('desk-head');
+      var tit = P.querySelector(':scope > .section-title'), lead = P.querySelector(':scope > .section-lead');
+      if (!gridOk || !lead) { P.insertBefore(eb, lab); return; }
+      var head = document.createElement('div'); head.className = 'px-head';
+      var left = document.createElement('div');
+      P.insertBefore(head, lab);
+      left.appendChild(eb); left.appendChild(lab); if (tit) left.appendChild(tit);
+      head.appendChild(left); head.appendChild(lead);
+    });
+  }
+  /* 学年のボタン（小学生・中学生のカード）→ アプリさがし */
+  function chips() {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-px-g],[data-px-sp]'); if (!b) return;
+      var fb = b.dataset.pxSp ? $('.mqf-gb[data-sp="1"]') : $('.mqf-gb[data-gb="' + b.dataset.pxG + '"]');
+      if (fb) fb.click(); else location.hash = '#apps';
+    });
+  }
   function total() {
     var src = $('#app-total'), dst = $('#px-total');
     if (!dst) return;
@@ -104,7 +131,7 @@
   function reveal() {
     if (reduce || !('IntersectionObserver' in window)) return;
     H.classList.add('js-px');
-    var els = $$('.section .sec-label, .section .section-title, .section .section-lead, .world-entry .we-card');
+    var els = $$('.px-head, .px-path, .px-promise, .px-finale .wrap, .world-entry .we-card');
     els.forEach(function (el) { el.classList.add('px-reveal'); });
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
@@ -113,6 +140,6 @@
     setTimeout(function () { els.forEach(function (el) { el.classList.add('in'); }); }, 4000);   // 念のため
   }
 
-  function boot() { hero(); heads(); total(); board(); reveal(); setTimeout(total, 800); }
+  function boot() { hero(); heads(); layout(); chips(); total(); board(); reveal(); setTimeout(total, 800); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
