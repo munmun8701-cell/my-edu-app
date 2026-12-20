@@ -140,6 +140,52 @@
     setTimeout(function () { els.forEach(function (el) { el.classList.add('in'); }); }, 4000);   // 念のため
   }
 
-  function boot() { hero(); heads(); layout(); chips(); total(); board(); reveal(); setTimeout(total, 800); }
+  /* タイトルの文字を1字ずつ出す */
+  function title() {
+    var l2 = $('.px-title .l2'); if (!l2 || l2.dataset.px || reduce) return; l2.dataset.px = '1';
+    H.classList.add('js-px');
+    var k = 0;
+    $$('.px-title .l1, .px-title .l2').forEach(function (el) {
+      Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+        if (n.nodeType !== 3) return;
+        var f = document.createDocumentFragment();
+        String(n.nodeValue).split('').forEach(function (c) { var sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = c; sp.style.animationDelay = (0.15 + k++ * 0.05) + 's'; f.appendChild(sp); });
+        el.replaceChild(f, n);
+      });
+    });
+  }
+  /* 先生用アプリ：パスワードなしで先生メニューを開く */
+  function teacher() {
+    function open() {
+      try { if (typeof unlockTeacher === 'function') { unlockTeacher(); return true; } } catch (e) {}
+      return false;
+    }
+    try { window.mqTeacherOpen = function () { open(); }; } catch (e) {}   // 鍵ボタン・ヘッダーの「先生用」からも、パスワードなしで
+    var b = $('#px-teacher'); if (!b) return;
+    b.addEventListener('click', function () {
+      if (!open()) return;
+      setTimeout(function () { var t = $('#teacher-top'); if (t) try { t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } catch (e) {} }, 60);
+    });
+  }
+  /* 数字を数えあげる */
+  function counts() {
+    var els = $$('[data-px-count]'); if (!els.length) return;
+    function target(el) { var v = el.dataset.pxCount; if (v === 'quests') { var n = parseInt(($('#px-total') || {}).textContent, 10); return n > 0 ? n : $$('#app-sections .app').length; } return parseInt(v, 10) || 0; }
+    function run(el) {
+      var to = target(el); if (reduce || !window.requestAnimationFrame) { el.textContent = to; return; }
+      var t0 = performance.now(), D = 1400;
+      (function step(now) { var k = Math.min(1, (now - t0) / D); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
+    }
+    if (!('IntersectionObserver' in window)) { els.forEach(run); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { run(en.target); io.unobserve(en.target); } }); }, { threshold: .4 });
+    els.forEach(function (el) { io.observe(el); });
+  }
+  /* 写真カードの光をマウスについてこさせる */
+  function glowCards() {
+    $$('.px-path').forEach(function (c) {
+      c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+    });
+  }
+  function boot() { title(); hero(); heads(); layout(); chips(); teacher(); total(); board(); reveal(); counts(); glowCards(); setTimeout(total, 800); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
