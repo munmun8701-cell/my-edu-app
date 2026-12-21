@@ -5255,6 +5255,18 @@
     /* イースターエッグ：コインがもらえるのは1週間に1回まで（保存名 mun_egg_last） */
     const EGG_WAIT = 7 * 24 * 60 * 60 * 1000;
     let clickCount = 0;
+    function eggTap(el) {
+      if (!el || reduceMotion) return;
+      el.classList.remove('px-egg-tap'); void el.offsetWidth; el.classList.add('px-egg-tap');
+    }
+    /* 新しいデザインでも見つけられるように：大きなタイトルと、左上のロゴ（トップページでは上へもどるだけ）でも数える */
+    $$('.px-title, #site-header .brand, .site-header .brand').forEach(el => {
+      el.addEventListener('click', e => {
+        if (el.matches('.brand')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+        eggTap(el.matches('.brand') ? el.querySelector('.brand-mark') : el);
+        $('#main-title').click();
+      });
+    });
     $('#main-title').addEventListener('click', () => {
       runGlitch();
       if (++clickCount < 10) return;
